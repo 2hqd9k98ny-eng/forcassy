@@ -29,7 +29,7 @@ h1{font-size:2.3rem;margin:.3em 0;overflow-wrap:anywhere}
 #note{opacity:.92}
 #env:before{transform-origin:top;transition:transform .5s}
 #env.open:before{transform:scaleY(-.7)}
-#flash{position:fixed;inset:0;width:100%;height:100%;border:0;background:#000;opacity:0;pointer-events:none;z-index:10;transform:scale(1.8)}
+#flash{position:fixed;inset:0;width:100%;height:100%;border:0;opacity:0;pointer-events:none;z-index:10;transform:scale(1.8)}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -75,7 +75,7 @@ $('env').onclick=()=>{
 $('no').onclick=()=>{
  tries++;
  $('flash').getAnimations().forEach(x=>x.cancel());
- $('flash').animate([{opacity:1},{opacity:1,offset:.45},{opacity:0}],900);
+ $('flash').animate([{opacity:.5},{opacity:.5,offset:.45},{opacity:0}],900);
  if(tries<100){
   const n=$('no'),r=n.getBoundingClientRect();
   boom(r.x+r.width/2,r.y+r.height/2,6,70,'💨');
