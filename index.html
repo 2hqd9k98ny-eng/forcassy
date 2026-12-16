@@ -74,6 +74,13 @@ $('env').onclick=()=>{
 };
 $('no').onclick=()=>{
  tries++;
+ if(!calm&&tries<100){
+  const k=3+tries*.4;
+  $('yes').animate(Array.from({length:14},(_,i)=>{
+   const m=i&&i<13?1:0;
+   return{translate:`${m*(Math.random()*2-1)*k}px ${m*(Math.random()*2-1)*k}px`,rotate:`${m*(i%2?1:-1)*k*.6}deg`};
+  }),350+tries*6);
+ }
  $('flash').getAnimations().forEach(x=>x.cancel());
  $('flash').animate([{opacity:.5},{opacity:.5,offset:.45},{opacity:0}],900);
  if(tries<100){
