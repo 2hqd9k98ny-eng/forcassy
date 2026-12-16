@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A question for you</title>
+<meta name="claude:search" content="A cute interactive page for asking someone to be your girlfriend. Tap the envelope, read the note and answer. It has a pink sky, a playful button and floating hearts.">
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;--bg:#c8102e;--paper:#fff8f6;--ink:#5c0713;--red:#d00000;--flap:#ff6b6b;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#4a040d;--paper:#6e0b18;--ink:#ffe9e9;--flap:#b3192b}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#4a040d;--paper:#6e0b18;--ink:#ffe9e9;--flap:#b3192b}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:1.4rem Gaegu,"Comic Sans MS",cursive;display:grid;place-items:center;text-align:center;overflow:hidden}
+button{font:700 1.4rem Gaegu,cursive;border:0;cursor:pointer;border-radius:99px;padding:.5em 1.4em;background:var(--red);color:#fff}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+#env{width:min(80vw,320px);aspect-ratio:3/2;border-radius:12px;background:var(--paper);position:relative;padding:0;color:var(--ink)}
+#env:before{content:"";position:absolute;inset:0 0 35%;background:var(--flap);clip-path:polygon(0 0,100% 0,50% 100%)}
+#env span{position:absolute;bottom:12%;left:0;right:0}
+#note{background:var(--paper);border-radius:18px;padding:2rem 1.5rem;width:min(82vw,380px)}
+h1{font-size:2.3rem;margin:.3em 0;overflow-wrap:anywhere}
+.row{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin-top:1.5rem}
+#no{background:var(--paper);color:var(--ink);border:2px solid var(--flap);transition:left .5s cubic-bezier(.3,1.8,.5,1),top .5s cubic-bezier(.3,1.8,.5,1),transform .5s}
+.p{position:fixed;pointer-events:none;z-index:3;border-radius:50%}
+.h{position:fixed;bottom:-2em;color:#ffb3b3;animation:up 3s ease-in forwards;pointer-events:none}
+@keyframes up{to{transform:translateY(-110vh) rotate(40deg)}}
+@media (prefers-reduced-motion:reduce){.h{display:none}}
+#bg{position:fixed;inset:0;width:100%;height:100%;border:0;pointer-events:none;z-index:-1}
+#note{opacity:.92}
+#env:before{transform-origin:top;transition:transform .5s}
+#env.open:before{transform:scaleY(-.7)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<iframe id="bg" title="cat" tabindex="-1" src="https://tenor.com/embed/10804346947536782797"></iframe>
+<button id="env"><span>for you. tap to open</span></button>
+<main id="note" hidden aria-live="polite">
+<p id="lead">HI CASSYYY, I really like you...</p>
+<h1 id="q">Do you want to be my girlfriend?</h1>
+<div class="row" id="row"><button id="yes">yes!</button><button id="no">no</button></div>
+</main>
+<script>
+const $=i=>document.getElementById(i);
+let tries=0;
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function boom(x,y,count,reach,text){
+ if(calm)return;
+ const hue=Math.random()*360;
+ for(let i=0;i<count;i++){
+  const p=document.createElement('span'),a=Math.random()*6.283,d=reach*(.3+Math.random()*.7);
+  p.className='p';
+  p.textContent=text||'';
+  p.style.cssText=`left:${x}px;top:${y}px`+(text?'':`;width:8px;height:8px;background:hsl(${hue+Math.random()*50} 95% 58%);box-shadow:0 0 10px hsl(${hue} 95% 60%)`);
+  document.body.append(p);
+  p.animate([{transform:'translate(0,0) scale(1.4)',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px)`,opacity:1,offset:.7},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d+80}px) scale(.2)`,opacity:0}],{duration:900+Math.random()*600,easing:'ease-out'}).onfinish=()=>p.remove();
+ }
+}
+$('env').onclick=()=>{
+ const e=$('env'),show=()=>{
+  e.hidden=true;$('note').hidden=false;
+  if(!calm)$('note').animate([{transform:'translateY(80px) scale(.2,.05) rotate(-8deg)',opacity:0},{transform:'translateY(-14px) scale(1.06) rotate(2deg)',opacity:1,offset:.7},{transform:'none'}],{duration:800,easing:'ease-out'});
+ };
+ if(calm)return show();
+ e.disabled=true;
+ e.animate([{rotate:'0deg'},{rotate:'-7deg'},{rotate:'7deg'},{rotate:'-4deg'},{rotate:'0deg'}],450).onfinish=()=>{
+  e.classList.add('open');
+  const r=e.getBoundingClientRect();
+  boom(r.x+r.width/2,r.y+r.height/2,14,130,'❤️');
+  setTimeout(show,650);
+ };
+};
+$('no').onclick=()=>{
+ tries++;
+ if(tries<100){
+  const n=$('no'),r=n.getBoundingClientRect();
+  boom(r.x+r.width/2,r.y+r.height/2,6,70,'💨');
+  if(!calm)n.animate([{scale:'1'},{scale:'1.6 .5'},{scale:'.6 1.5'},{scale:'1'}],500);
+  $('yes').style.position='relative';
+  $('yes').style.scale=1+tries*.08;
+  n.style.position='fixed';
+  n.style.zIndex=2;
+  n.style.left=Math.random()*(innerWidth-n.offsetWidth)+'px';
+  n.style.top=40+Math.random()*(innerHeight-n.offsetHeight-80)+'px';
+  n.style.transform=`rotate(${Math.random()*720-360}deg)`;
+ }else{
+  $('bg').src='https://tenor.com/embed/8292472585049493842';
+  $('q').textContent='🙂';
+  $('lead').textContent='';
+  $('row').hidden=true;
+ }
+};
+$('yes').onclick=()=>{
+ $('bg').src='https://tenor.com/embed/9091438043443803258';
+ $('q').textContent='YIPPPIEEEEE YOU ARE MY GIRLFRIEND NOWW';
+ $('lead').textContent='';
+ $('row').hidden=true;
+ boom(innerWidth/2,innerHeight/2,30,200,'💥');
+ for(let i=0;i<18;i++)setTimeout(()=>boom(innerWidth*(.1+Math.random()*.8),innerHeight*(.1+Math.random()*.6),60,180),i*300);
+ for(let i=0;i<40;i++){
+  const h=document.createElement('span');
+  h.className='h';h.textContent='♥';
+  h.style.cssText=`left:${Math.random()*95}%;font-size:${1+Math.random()*2}rem;animation-delay:${Math.random()*1.5}s`;
+  document.body.append(h);
+ }
+};
+</script>
+</body>
+</html>
